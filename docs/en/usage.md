@@ -156,7 +156,15 @@ hl.config({ infinity = {
 
 Layout and Num Lock are independent: `kb_layout_mode` and `kb_default_layout` never touch Num Lock, `num_mode` never touches the layout. In per_window mode the layout is also remembered when you change it with the usual XKB keys (for example `grp:alt_shift_toggle`), not only with `kblayout`.
 
-## Known limitations
+## Animations
+
+The fork animates what it draws itself: panning and zooming in Infinity (keyboard pan, the wheel, alt-tab centering), windows gliding from the canvas to their tiled places when the mode is switched off, and the window switcher's opening, closing and selection. One duration controls all of it: **Animations → Animation speed** in the settings window, or the `infinity:motion_ms` option (0 disables the motion, 180 is the default). Mouse panning and dragging stay 1:1 and are never animated.
+
+```lua
+hl.config({ infinity = { motion_ms = 180 } })
+```
+
+
 
 - Leaving Infinity: windows that were not floating before become tiled and get a place by the position of their centre. If windows were moved on the canvas, the layout can differ from the original one. Checked with dwindle only.
 - Windows on the canvas are not clipped to a monitor: a window between two monitors is drawn on both.

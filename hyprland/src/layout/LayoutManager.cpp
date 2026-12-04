@@ -98,7 +98,7 @@ bool CLayoutManager::panInfinityEverywhere(const Vector2D& Δ) {
             continue;
 
         // the view is shared: one pan moves the plane for every Infinity workspace on every monitor
-        WS->space()->algorithm()->panInfinity(Δ / WS->space()->algorithm()->infinityZoom());
+        WS->space()->algorithm()->panInfinity(Δ / WS->space()->algorithm()->infinityZoom(), false);
         panned = true;
         break;
     }
@@ -242,7 +242,7 @@ void CLayoutManager::centerInfinityOn(PHLWINDOW window) {
     const auto Δ      = (MONITOR->m_position + MONITOR->m_size / 2.F) / ALGO->infinityZoom() - CENTER;
 
     // the view is shared by all Infinity workspaces, including the hidden ones: a single pan is enough
-    ALGO->panInfinity(Δ);
+    ALGO->panInfinity(Δ, true);
 }
 
 Config::ErrorResult CLayoutManager::layoutMsg(const std::string_view& sv) {

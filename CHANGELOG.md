@@ -17,6 +17,13 @@ Version scheme: `v<Hyprland version>-infinity.<n>`. Every release notes page als
 - **About page in the settings** (last in the list): logo, installed version and the Hyprland base, an **Updates** card with **Changelog**, **Check** and **Update** buttons, hardware (device name, processor, graphics, memory, disk), system (OS, kernel, desktop, shell, uptime) and a link to the project on GitHub.
 - The **Update** button opens a terminal that runs `infinity-update run`: it downloads the release into `~/.local/share/infinity-hyprland/src`, runs `install.sh` (asks for the sudo password) and keeps your configs.
 
+## v0.57.2-infinity.2 (2026-12-04)
+
+### Added
+
+- **Animations everywhere (the fork's own motion)**: panning and zooming in Infinity glide instead of jumping (keyboard pan, the wheel, alt-tab centering), windows animate from the canvas to their tiled places when the mode is switched off, and the window switcher's opening, closing and selection use the same duration. One option controls it, `infinity:motion_ms` (0 disables the motion, 180 by default), and there is an **Animation speed** slider in the settings window (Appearance → Animations).
+- README: the fork is tested with the **serpantinum** rice and follows its palette (the `serpantinum` theme tracks `~/.local/state/serpantinum/qs_colors.json`).
+
 ## v0.57.2-infinity.1 (2026-11-18)
 
 The fork is rebased onto Hyprland **v0.57.2**. All features of the fork (the Infinity canvas, the window switcher, the keyboard policy, the settings window, the installer) are unchanged: the merge touched only the files upstream changed, and the fork's own modules needed no changes. The build has no new dependencies.

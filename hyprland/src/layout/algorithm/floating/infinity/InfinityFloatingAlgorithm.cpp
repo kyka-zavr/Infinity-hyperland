@@ -3,6 +3,10 @@
 #include "InfinityFloatingAlgorithm.hpp"
 #include "InfinityCanvas.hpp"
 
+#include "../../../../config/ConfigValue.hpp"
+#include "../../../../managers/eventLoop/EventLoopManager.hpp"
+#include "../../../../managers/eventLoop/EventLoopTimer.hpp"
+
 #include "../../Algorithm.hpp"
 
 #include "../../../target/Target.hpp"
@@ -14,6 +18,8 @@
 #include "../../../../render/Renderer.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <ranges>
 
 using namespace Layout;
@@ -165,7 +171,29 @@ void CInfinityFloatingAlgorithm::adopt(SP<ITarget> target) {
         remember(target);
 }
 
+static SP<CEventLoopTimer>                   s_motionTimer;
+static Vector2D                              s_fromView, s_toView;
+static float                                 s_fromZoom = 1.F, s_toZoom = 1.F;
+static std::chrono::steady_clock::time_point s_motionStart;
+static int                                   s_motionMs = 1;
+
+void CInfinityFloatingAlgorithm::applyViewEverywhere() {
+    // copy: placing targets can end up in code that creates or destroys algorithms
+    const auto ALL = s_instances;
+    for (const auto& a : ALL) {
+        a->applyView();
+        a->damageMonitor();
+    }
+}
+
+static void stopMotion() {
+    if (s_motionTimer)
+        s_motionTimer->updateTimeout(std::nullopt);
+}
+
 void CInfinityFloatingAlgorithm::pan(const Vector2D& Δ) {
+    stopMotion();
+
     canvas()->pan(Δ);
 
     // copy: placing targets can end up in code that creates or destroys algorithms
@@ -173,6 +201,64 @@ void CInfinityFloatingAlgorithm::pan(const Vector2D& Δ) {
     for (const auto& a : ALL) {
         a->applyView();
     }
+}
+
+// glide to a view over infinity:motion_ms; a new call retargets from the current state
+void CInfinityFloatingAlgorithm::animateView(const Vector2D& toView, float toZoom) {
+    static auto PMOTION = CConfigValue<Config::INTEGER>("infinity:motion_ms");
+
+    const int MS = std::clamp(sc<int>(*PMOTION), 0, 600);
+    if (MS <= 0) {
+        stopMotion();
+        canvas()->setView(toView);
+        canvas()->setZoom(toZoom);
+        applyViewEverywhere();
+        return;
+    }
+
+    s_fromView  = canvas()->view();
+    s_fromZoom  = canvas()->zoom();
+    s_toView    = toView;
+    s_toZoom    = toZoom;
+    s_motionStart = std::chrono::steady_clock::now();
+    s_motionMs  = MS;
+
+    if (!s_motionTimer) {
+        s_motionTimer = makeShared<CEventLoopTimer>(
+            std::nullopt,
+            [](SP<CEventLoopTimer> self, void*) {
+                const float T = std::clamp(std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - s_motionStart).count() / sc<float>(s_motionMs), 0.F, 1.F);
+                const float E = 1.F - std::pow(1.F - T, 3.F);
+                canvas()->setView(s_fromView + (s_toView - s_fromView) * E);
+                canvas()->setZoom(s_fromZoom + (s_toZoom - s_fromZoom) * E);
+                applyViewEverywhere();
+
+                if (T >= 1.F)
+                    self->updateTimeout(std::nullopt);
+                else
+                    self->updateTimeout(std::chrono::milliseconds(16));
+            },
+            nullptr);
+        g_pEventLoopManager->addTimer(s_motionTimer);
+    }
+
+    s_motionTimer->updateTimeout(std::chrono::milliseconds(16));
+}
+
+void CInfinityFloatingAlgorithm::panAnimated(const Vector2D& Δ) {
+    animateView(canvas()->view() - Δ, canvas()->zoom());
+}
+
+void CInfinityFloatingAlgorithm::zoomByAnimated(float mult, const Vector2D& anchor) {
+    constexpr float MIN_ZOOM = 0.1F;
+    constexpr float MAX_ZOOM = 4.F;
+
+    const auto  CURRENT = canvas()->zoom();
+    const float NEWZOOM = std::clamp(CURRENT * mult, MIN_ZOOM, MAX_ZOOM);
+    if (NEWZOOM == CURRENT)
+        return;
+
+    animateView(canvas()->view() + anchor / CURRENT - anchor / NEWZOOM, NEWZOOM);
 }
 
 void CInfinityFloatingAlgorithm::zoomBy(float mult, const Vector2D& anchor) {

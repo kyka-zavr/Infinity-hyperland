@@ -61,6 +61,16 @@ Column {
     }
 
     Card {
+        title: "Animations"
+        SettingRow {
+            title: "Animation speed"
+            subtitle: "Pan and zoom in Infinity, and windows gliding between the canvas and the tiling layout. 0 turns the motion off."
+            Slide { from: 0; to: 400; width: 180; value: { page.rev; return Backend.get("appearance.animation_ms") } onMoved: (v) => Backend.set("appearance.animation_ms", v) }
+            Text { text: Math.round(Backend.get("appearance.animation_ms")) + " ms"; color: Style.subtext; width: 56 }
+        }
+    }
+
+    Card {
         title: "Export to other programs"
         SettingRow {
             title: "Command after applying"

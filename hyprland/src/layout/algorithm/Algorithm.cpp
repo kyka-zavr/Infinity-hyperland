@@ -14,6 +14,12 @@
 #include "../../render/Renderer.hpp"
 
 #include "../../debug/log/Logger.hpp"
+#include "../../config/ConfigValue.hpp"
+#include "../../managers/eventLoop/EventLoopManager.hpp"
+#include "../../managers/eventLoop/EventLoopTimer.hpp"
+
+#include <chrono>
+#include <cmath>
 
 using namespace Layout;
 
@@ -148,6 +154,73 @@ void CAlgorithm::swapFloatingAlgo(UP<IFloatingAlgorithm>&& algo, bool preservePl
     }
 }
 
+// leaving the canvas: glide the windows to their tiled places instead of jumping (infinity:motion_ms)
+static SP<CEventLoopTimer>                   s_targetMotionTimer;
+static std::vector<std::pair<WP<ITarget>, CBox>> s_targetMotionFrom, s_targetMotionTo;
+static std::chrono::steady_clock::time_point s_targetMotionStart;
+static int                                   s_targetMotionMs = 1;
+
+static void startTargetMotion(const std::vector<std::pair<SP<ITarget>, CBox>>& before) {
+    static auto PMOTION = CConfigValue<Config::INTEGER>("infinity:motion_ms");
+    const int   MS      = std::clamp(sc<int>(*PMOTION), 0, 600);
+    if (MS <= 0)
+        return;
+
+    s_targetMotionFrom.clear();
+    s_targetMotionTo.clear();
+
+    for (const auto& [target, from] : before) {
+        if (!target)
+            continue;
+
+        const auto TO = target->position();
+        if (TO.pos() == from.pos() && TO.size() == from.size())
+            continue;
+
+        s_targetMotionFrom.emplace_back(target, from);
+        s_targetMotionTo.emplace_back(target, TO);
+    }
+
+    if (s_targetMotionFrom.empty())
+        return;
+
+    s_targetMotionStart = std::chrono::steady_clock::now();
+    s_targetMotionMs    = MS;
+
+    if (!s_targetMotionTimer) {
+        s_targetMotionTimer = makeShared<CEventLoopTimer>(
+            std::nullopt,
+            [](SP<CEventLoopTimer> self, void*) {
+                const float T = std::clamp(std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - s_targetMotionStart).count() / sc<float>(s_targetMotionMs), 0.F, 1.F);
+                const float E = 1.F - std::pow(1.F - T, 3.F);
+
+                for (size_t i = 0; i < s_targetMotionFrom.size(); ++i) {
+                    const auto TARGET = s_targetMotionFrom[i].first.lock();
+                    if (!TARGET)
+                        continue;
+
+                    const auto& FROM = s_targetMotionFrom[i].second;
+                    const auto& TO   = s_targetMotionTo[i].second;
+
+                    const CBox BOX = {FROM.pos() + (TO.pos() - FROM.pos()) * E, FROM.size() + (TO.size() - FROM.size()) * E};
+                    g_pHyprRenderer->damageWindow(TARGET->window());
+                    TARGET->setPositionGlobal(BOX);
+                    TARGET->warpPositionSize();
+                    g_pHyprRenderer->damageWindow(TARGET->window());
+                }
+
+                if (T >= 1.F)
+                    self->updateTimeout(std::nullopt);
+                else
+                    self->updateTimeout(std::chrono::milliseconds(16));
+            },
+            nullptr);
+        g_pEventLoopManager->addTimer(s_targetMotionTimer);
+    }
+
+    s_targetMotionTimer->updateTimeout(std::chrono::milliseconds(16));
+}
+
 void CAlgorithm::setInfinity(bool on) {
     if (on == infinityActive())
         return;
@@ -209,12 +282,25 @@ void CAlgorithm::setInfinity(bool on) {
 
     auto* infinity = dynamic_cast<Floating::CInfinityFloatingAlgorithm*>(m_floating.get());
     infinity->storeCanvasBoxes();
-    infinity->resetView();
+
+    static auto PMOTION  = CConfigValue<Config::INTEGER>("infinity:motion_ms");
+    const bool  ANIMATED = std::clamp(sc<int>(*PMOTION), 0, 600) > 0;
+
+    // the windows animate from where they are on screen to their tiled places, so the plane is not reset first
+    if (!ANIMATED)
+        infinity->resetView();
 
     std::vector<SP<ITarget>> toTile;
     for (const auto& t : m_floatingTargets) {
         if (const auto TARGET = t.lock(); TARGET && !infinity->wasFloatingBefore(TARGET))
             toTile.emplace_back(TARGET);
+    }
+
+    std::vector<std::pair<SP<ITarget>, CBox>> motionFrom;
+    motionFrom.reserve(m_floatingTargets.size());
+    for (const auto& t : m_floatingTargets) {
+        if (const auto TARGET = t.lock(); TARGET)
+            motionFrom.emplace_back(TARGET, TARGET->position());
     }
 
     // the closest free place in the tiled layout is picked from where the window was
@@ -238,12 +324,20 @@ void CAlgorithm::setInfinity(bool on) {
             Config::Actions::pinWindow(Config::Actions::TOGGLE_ACTION_DISABLE, WINDOW);
     }
 
-    swapFloatingAlgo(makeUnique<Floating::CDefaultFloatingAlgorithm>());
+    swapFloatingAlgo(makeUnique<Floating::CDefaultFloatingAlgorithm>(), false);
+
+    // glide the windows from their canvas places to the tiled ones
+    if (ANIMATED)
+        startTargetMotion(motionFrom);
 }
 
-void CAlgorithm::panInfinity(const Vector2D& Δ) {
-    if (auto* infinity = dynamic_cast<Floating::CInfinityFloatingAlgorithm*>(m_floating.get()); infinity)
-        infinity->pan(Δ);
+void CAlgorithm::panInfinity(const Vector2D& Δ, bool animate) {
+    if (auto* infinity = dynamic_cast<Floating::CInfinityFloatingAlgorithm*>(m_floating.get()); infinity) {
+        if (animate)
+            infinity->panAnimated(Δ);
+        else
+            infinity->pan(Δ);
+    }
 }
 
 void CAlgorithm::zoomInfinity(float mult, std::optional<Vector2D> anchor) {
@@ -253,7 +347,7 @@ void CAlgorithm::zoomInfinity(float mult, std::optional<Vector2D> anchor) {
 
     // the anchor is given monitor-local (default: the middle of the monitor), the zoom works in layout coordinates
     const auto MONITOR = m_space.lock() && m_space.lock()->workspace() ? m_space.lock()->workspace()->m_monitor.lock() : nullptr;
-    infinity->zoomBy(mult, anchor.value_or(MONITOR ? MONITOR->m_size / 2.F : Vector2D{}) + (MONITOR ? MONITOR->m_position : Vector2D{}));
+    infinity->zoomByAnimated(mult, anchor.value_or(MONITOR ? MONITOR->m_size / 2.F : Vector2D{}) + (MONITOR ? MONITOR->m_position : Vector2D{}));
 }
 
 float CAlgorithm::infinityZoom() const {
@@ -282,7 +376,7 @@ Config::ErrorResult CAlgorithm::infinityMsg(const std::string_view& sv) {
         if (std::sscanf(ARGS.c_str() + 4, "%lf %lf", &x, &y) != 2)
             return Config::configError("infinity pan: expected two numbers", Config::eConfigErrorLevel::ERROR, Config::eConfigErrorCode::INVALID_ARGUMENT);
 
-        panInfinity({x, y});
+        panInfinity({x, y}, true);
         return {};
     }
 

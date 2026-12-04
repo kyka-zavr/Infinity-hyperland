@@ -36,12 +36,22 @@ static constexpr float GAP    = 12.F;
 static constexpr float PAD    = 20.F;
 static constexpr float SELPAD = 3.F;
 
-// animations, milliseconds
-static constexpr float OPEN_MS  = 150.F;
-static constexpr float CLOSE_MS = 110.F;
+// animations, milliseconds: derived from infinity:motion_ms (0 turns them off)
+static float motionMs(float factor, float minimum, float maximum) {
+    static auto PMOTION = CConfigValue<Config::INTEGER>("infinity:motion_ms");
+
+    const int MS = std::clamp(sc<int>(*PMOTION), 0, 600);
+    if (MS <= 0)
+        return 0.F;
+
+    return std::clamp(MS * factor, minimum, maximum);
+}
 
 // 0 at the start, 1 at the end of the opening or closing animation
 static float animationProgress(const std::chrono::steady_clock::time_point& start, float durationMs, bool backwards) {
+    if (durationMs <= 0.F)
+        return 1.F;
+
     const float T = std::clamp(std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - start).count() / durationMs, 0.F, 1.F);
     return backwards ? 1.F - T : T;
 }
@@ -129,6 +139,11 @@ void CWindowSwitcher::redraw() {
 void CWindowSwitcher::close() {
     if (m_entries.empty())
         return;
+
+    if (motionMs(0.6F, 60.F, 240.F) <= 0.F) {
+        finish();
+        return;
+    }
 
     m_closing   = true;
     m_closeTime = std::chrono::steady_clock::now();
@@ -324,6 +339,9 @@ void CWindowSwitcher::draw(Render::CRenderContext& ctx, PHLMONITOR monitor) {
     }
     if (m_monitor != monitor)
         return;
+
+    const float CLOSE_MS = motionMs(0.6F, 60.F, 240.F);
+    const float OPEN_MS  = motionMs(0.8F, 80.F, 320.F);
 
     // the fade-out has run its course
     if (m_closing && std::chrono::steady_clock::now() - m_closeTime >= std::chrono::milliseconds(sc<int>(CLOSE_MS))) {

@@ -57,7 +57,7 @@ namespace Layout {
         // Infinity mode (see docs/05-infinity-canvas.md)
         bool                          infinityActive() const;
         void                          setInfinity(bool on);
-        void                          panInfinity(const Vector2D& Δ);
+        void                          panInfinity(const Vector2D& Δ, bool animate = false);
         void                          zoomInfinity(float mult, std::optional<Vector2D> anchor = std::nullopt);
         float                         infinityZoom() const; // 1 when the mode is off
 

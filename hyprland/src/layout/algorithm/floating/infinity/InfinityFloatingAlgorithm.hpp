@@ -44,6 +44,10 @@ namespace Layout::Floating {
         // move the whole plane (all Infinity workspaces) by a screen-space delta (content follows the delta)
         void pan(const Vector2D& Δ);
 
+        // the same, but animated: the plane and the zoom glide to the new view (infinity:motion_ms)
+        void panAnimated(const Vector2D& Δ);
+        void zoomByAnimated(float mult, const Vector2D& anchor);
+
         // multiply the zoom by mult keeping the on-screen point `anchor` (monitor-local) fixed
         void zoomBy(float mult, const Vector2D& anchor);
 
@@ -68,6 +72,8 @@ namespace Layout::Floating {
       private:
         void remember(SP<ITarget> target);
         void applyView();
+        static void applyViewEverywhere();
+        static void animateView(const Vector2D& toView, float toZoom);
         void centerNewTarget(SP<ITarget> target);
         void damageMonitor() const;
 
