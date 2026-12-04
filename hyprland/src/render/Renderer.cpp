@@ -35,6 +35,7 @@
 #include "../debug/Overlay.hpp"
 #include "../notification/NotificationOverlay.hpp"
 #include "../switcher/WindowSwitcher.hpp"
+#include "../minimap/Minimap.hpp"
 #include "../layout/LayoutManager.hpp"
 #include "../layout/space/Space.hpp"
 #include "../i18n/Engine.hpp"
@@ -2441,6 +2442,7 @@ void IHyprRenderer::renderMonitor(PHLMONITOR pMonitor, bool commit) {
         else {
             // the window switcher is shown on every monitor
             Switcher::switcher()->draw(ctx, pMonitor);
+            Minimap::minimap()->draw(ctx, pMonitor);
 
             if (pMonitor == Desktop::focusState()->monitor()) {
                 Notification::overlay()->draw(ctx, pMonitor);

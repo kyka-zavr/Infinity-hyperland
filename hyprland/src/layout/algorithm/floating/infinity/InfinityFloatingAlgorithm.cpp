@@ -249,6 +249,10 @@ void CInfinityFloatingAlgorithm::panAnimated(const Vector2D& Δ) {
     animateView(canvas()->view() - Δ, canvas()->zoom());
 }
 
+void CInfinityFloatingAlgorithm::fitTo(const Vector2D& view, float zoom) {
+    animateView(view, zoom);
+}
+
 void CInfinityFloatingAlgorithm::zoomByAnimated(float mult, const Vector2D& anchor) {
     constexpr float MIN_ZOOM = 0.1F;
     constexpr float MAX_ZOOM = 4.F;

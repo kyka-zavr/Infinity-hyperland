@@ -48,6 +48,9 @@ namespace Layout::Floating {
         void panAnimated(const Vector2D& Δ);
         void zoomByAnimated(float mult, const Vector2D& anchor);
 
+        // glide to the given view and zoom (used by "infinity fit")
+        void fitTo(const Vector2D& view, float zoom);
+
         // multiply the zoom by mult keeping the on-screen point `anchor` (monitor-local) fixed
         void zoomBy(float mult, const Vector2D& anchor);
 

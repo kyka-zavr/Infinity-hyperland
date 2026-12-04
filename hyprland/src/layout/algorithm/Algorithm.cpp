@@ -3,6 +3,7 @@
 #include "FloatingAlgorithm.hpp"
 #include "TiledAlgorithm.hpp"
 #include "floating/default/DefaultFloatingAlgorithm.hpp"
+#include "floating/infinity/InfinityCanvas.hpp"
 #include "floating/infinity/InfinityFloatingAlgorithm.hpp"
 #include "../target/WindowTarget.hpp"
 #include "../space/Space.hpp"
@@ -340,6 +341,51 @@ void CAlgorithm::panInfinity(const Vector2D& Δ, bool animate) {
     }
 }
 
+// "infinity fit": zoom out (or in) so every window of this page is visible on the workspace's monitor
+void CAlgorithm::fitInfinity() {
+    auto* infinity = dynamic_cast<Floating::CInfinityFloatingAlgorithm*>(m_floating.get());
+    if (!infinity)
+        return;
+
+    bool have = false;
+    CBox bounds;
+    for (const auto& t : m_floatingTargets) {
+        const auto TARGET = t.lock();
+        if (!TARGET)
+            continue;
+
+        const auto BOX = TARGET->position();
+        if (!have) {
+            bounds = BOX;
+            have   = true;
+            continue;
+        }
+
+        const double X0 = std::min(bounds.x, BOX.x);
+        const double Y0 = std::min(bounds.y, BOX.y);
+        const double X1 = std::max(bounds.x + bounds.w, BOX.x + BOX.w);
+        const double Y1 = std::max(bounds.y + bounds.h, BOX.y + BOX.h);
+        bounds          = CBox{X0, Y0, X1 - X0, Y1 - Y0};
+    }
+
+    if (!have)
+        return;
+
+    const auto MONITOR = m_space.lock() && m_space.lock()->workspace() ? m_space.lock()->workspace()->m_monitor.lock() : nullptr;
+    if (!MONITOR)
+        return;
+
+    constexpr double PAD = 48.0;
+    const double     W   = std::max(1.0, bounds.w);
+    const double     H   = std::max(1.0, bounds.h);
+    const double     Z   = std::clamp(std::min((MONITOR->m_size.x - PAD * 2) / W, (MONITOR->m_size.y - PAD * 2) / H), 0.1, 4.0);
+
+    const auto CENTER    = bounds.pos() + bounds.size() / 2.0;
+    const auto MONCENTER = MONITOR->m_position + MONITOR->m_size / 2.0;
+
+    infinity->fitTo(Floating::canvas()->view() - (MONCENTER / Z - CENTER), sc<float>(Z));
+}
+
 void CAlgorithm::zoomInfinity(float mult, std::optional<Vector2D> anchor) {
     auto* infinity = dynamic_cast<Floating::CInfinityFloatingAlgorithm*>(m_floating.get());
     if (!infinity)
@@ -366,6 +412,10 @@ Config::ErrorResult CAlgorithm::infinityMsg(const std::string_view& sv) {
     }
     if (ARGS == "on" || ARGS == "off") {
         setInfinity(ARGS == "on");
+        return {};
+    }
+    if (ARGS == "fit") {
+        fitInfinity();
         return {};
     }
     if (ARGS.starts_with("pan ")) {

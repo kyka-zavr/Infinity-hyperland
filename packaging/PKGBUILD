@@ -1,0 +1,53 @@
+# Maintainer: kyka-zavr <https://github.com/kyka-zavr>
+# Build from the sources of a release: makepkg -si in this directory.
+pkgname=infinity-hyprland
+pkgver=0.57.2
+pkgrel=3
+pkgdesc="Hyprland fork with an infinite canvas (Infinity mode), an Alt-Tab switcher and a settings window"
+arch=(x86_64)
+url="https://github.com/kyka-zavr/Infinity-hyperland"
+license=(BSD-3-Clause)
+depends=(
+    aquamarine cairo gcc-libs glib2 glibc glslang hyprcursor hyprgraphics hyprlang hyprutils hyprwire
+    lcms2 libcanberra libdrm libei libglvnd libinput libx11 libxcb libxcomposite libxcursor libxfixes
+    libxkbcommon libxrender lua muparser pango pixman re2 sdbus-cpp tomlplusplus wayland xcb-util
+    xcb-util-errors xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm xorg-xwayland
+    qt6-base qt6-declarative qt6-wayland
+)
+makedepends=(cmake ninja git pkgconf hyprwayland-scanner hyprland-protocols wayland-protocols xcb-proto)
+source=("$pkgname-$pkgver-$pkgrel.tar.gz::$url/archive/refs/tags/v$pkgver-infinity.$pkgrel.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "Infinity-hyperland-$pkgver-infinity.$pkgrel"
+
+    cmake -S hyprland -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+
+    cmake -S settings -B build-settings -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build-settings
+}
+
+package() {
+    cd "Infinity-hyperland-$pkgver-infinity.$pkgrel"
+
+    DESTDIR="$pkgdir" cmake --install build --prefix /usr
+    install -Dm755 build-settings/infinity-settings "$pkgdir/usr/bin/infinity-settings"
+
+    # session wrapper, config tool and the login entry, with the prefix pointed at /usr
+    sed "s|@PREFIX@|/usr|g" installer/infinity-hyprland-session > "$srcdir/infinity-hyprland-session"
+    sed "s|@PREFIX@|/usr|g" installer/infinity-hyprland-config > "$srcdir/infinity-hyprland-config"
+    sed "s|@PREFIX@|/usr|g" installer/infinity-hyprland.desktop > "$srcdir/infinity-hyprland.desktop"
+
+    install -Dm755 "$srcdir/infinity-hyprland-session" "$pkgdir/usr/bin/infinity-hyprland-session"
+    install -Dm755 "$srcdir/infinity-hyprland-config" "$pkgdir/usr/bin/infinity-hyprland-config"
+    install -Dm644 "$srcdir/infinity-hyprland.desktop" "$pkgdir/usr/share/wayland-sessions/infinity-hyprland.desktop"
+    install -Dm644 installer/share/infinity-include.lua "$pkgdir/usr/share/infinity-hyprland/infinity-include.lua"
+
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 THIRD_PARTY_LICENSES.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_LICENSES.md"
+}

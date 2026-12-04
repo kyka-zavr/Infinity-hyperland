@@ -55,7 +55,7 @@ Full guide: [docs/en/installation.md](docs/en/installation.md).
 
 ## Status
 
-Tested by the owner on a real Arch Linux system (login screen, real mouse and monitors) and in nested sessions. **Works with the [serpantinum](https://github.com/kyka-zavr) rice**: the settings window, the window switcher and the window borders follow its palette live (the `serpantinum` theme tracks `~/.local/state/serpantinum/qs_colors.json`), so the fork's colors change together with the rest of the desktop. Not tested: HiDPI, non-dwindle layouts when leaving Infinity, other distributions. Known issues and plans: [docs/en/roadmap.md](docs/en/roadmap.md).
+Tested by the owner on a real Arch Linux system (login screen, real mouse and monitors) and in nested sessions. **Works with the [serpantinum](https://github.com/kyka-zavr) rice**: the settings window, the window switcher and the window borders follow its palette live (the `serpantinum` theme tracks `~/.local/state/serpantinum/qs_colors.json`), so the fork's colors change together with the rest of the desktop. HiDPI (scale 2) is checked in a nested session; not tested: non-dwindle layouts when leaving Infinity, other distributions. Known issues and plans: [docs/en/roadmap.md](docs/en/roadmap.md).
 
 ## Documentation
 

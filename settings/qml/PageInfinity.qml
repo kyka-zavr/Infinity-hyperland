@@ -22,6 +22,11 @@ Column {
             Text { text: ((Backend.get("infinity.zoom_step") - 1) * 100).toFixed(0) + "%"; color: Style.subtext; width: 40; anchors.verticalCenter: parent.verticalCenter }
         }
         SettingRow {
+            title: "Minimap"
+            subtitle: "A small map of the canvas in the corner of the focused monitor."
+            Toggle { checked: { page.rev; return Backend.get("infinity.minimap") } onToggled: (v) => Backend.set("infinity.minimap", v) }
+        }
+        SettingRow {
             title: "Zoom with the wheel"
             subtitle: "Hold these keys and scroll."
             Segmented {

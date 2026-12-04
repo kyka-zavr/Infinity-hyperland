@@ -12,6 +12,7 @@ const QList<ManagedBind>& LuaGenerator::managedBinds() {
         {"layout_next", "Next keyboard layout", "SUPER + SPACE", R"(hl.dsp.layout("kblayout next"))", false},
         {"settings", "Open the settings", "SUPER + I", R"(hl.dsp.exec_cmd(%SETTINGS%))", false},
         {"fullscreen", "Toggle fullscreen", "F11", R"(hl.dsp.window.fullscreen())", false},
+        {"fit", "Fit the canvas (show every window)", "SUPER + CTRL + 0", R"(hl.dsp.layout("infinity fit"))", false},
         {"pan_left", "Pan the canvas left", "SUPER + CTRL + left", R"(hl.dsp.layout("infinity pan 150 0"))", true},
         {"pan_right", "Pan the canvas right", "SUPER + CTRL + right", R"(hl.dsp.layout("infinity pan -150 0"))", true},
         {"pan_up", "Pan the canvas up", "SUPER + CTRL + up", R"(hl.dsp.layout("infinity pan 0 150"))", true},
@@ -61,6 +62,7 @@ QString LuaGenerator::generate(const SettingsStore& store, const Theme& theme, c
     // --- Infinity options and the palette used by our own panels
     line("hl.config({ infinity = {");
     line("    pan_mods  = " + quote(store.get("infinity.pan_mods").toString()) + ",");
+    line("    minimap   = " + QString(store.get("infinity.minimap").toBool(true) ? "true" : "false") + ",");
     line("    zoom_mods = " + quote(store.get("infinity.zoom_mods").toString()) + ",");
     line("    zoom_step = " + num(store.get("infinity.zoom_step").toDouble(1.1)) + ",");
     line("    motion_ms = " + QString::number(qBound(0, store.get("appearance.animation_ms").toInt(180), 400)) + ",");

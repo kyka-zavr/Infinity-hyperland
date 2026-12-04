@@ -85,6 +85,18 @@ Hyprland 0.57 читает только конфиги на Lua (`hyprland.lua`)
 
 Удаляет `/opt/infinity-hyprland` и пункт входа. `~/.config/infinity-hyprland` остаётся, удалите его вручную, если он не нужен.
 
+## Установка пакетом (Arch)
+
+`packaging/PKGBUILD` собирает пакет Arch из тега релиза:
+
+```sh
+git clone https://github.com/kyka-zavr/Infinity-hyperland.git
+cd infinity-hyprland/packaging
+makepkg -si
+```
+
+Пакет ставится в `/usr` (бинарники, окно настроек, обёртка сессии и пункт входа), конфиг по-прежнему лежит в `~/.config/infinity-hyprland`. Удаление: `pacman -R infinity-hyprland`.
+
 ## Ручная сборка и разработка
 
 ```sh

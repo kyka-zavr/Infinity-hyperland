@@ -17,6 +17,18 @@ Version scheme: `v<Hyprland version>-infinity.<n>`. Every release notes page als
 - **About page in the settings** (last in the list): logo, installed version and the Hyprland base, an **Updates** card with **Changelog**, **Check** and **Update** buttons, hardware (device name, processor, graphics, memory, disk), system (OS, kernel, desktop, shell, uptime) and a link to the project on GitHub.
 - The **Update** button opens a terminal that runs `infinity-update run`: it downloads the release into `~/.local/share/infinity-hyprland/src`, runs `install.sh` (asks for the sudo password) and keeps your configs.
 
+## v0.57.2-infinity.4 (2026-12-04)
+
+### Added
+
+- **Minimap**: in Infinity a small map in the bottom-right corner of the focused monitor shows the windows of the page and the view of every monitor. Toggle it in the settings (Infinity → Minimap) or with `infinity:minimap`.
+- **`infinity fit`**: zooms and pans so every window of the page is visible; bind `SUPER+CTRL+0` (a managed bind, rebindable in the settings).
+- **`packaging/PKGBUILD`**: build an Arch package from a release tag with `makepkg -si`.
+
+### Changed
+
+- HiDPI verified in a nested session at scale 2: rendering, hit testing, the zoom mapping and the minimap scale correctly.
+
 ## v0.57.2-infinity.3 (2026-12-04)
 
 ### Added

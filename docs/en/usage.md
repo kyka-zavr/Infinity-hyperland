@@ -35,8 +35,11 @@ Binds below come from `hyprland/example/hyprland.lua` (section INFINITY) or from
 | Zoom from the keyboard | `SUPER+CTRL+=` zoom in, `SUPER+CTRL+-` zoom out |
 | Window switcher | `ALT+TAB`, back: `ALT+SHIFT+TAB` |
 | Toggle fullscreen | `F11` |
+| Fit the canvas (show every window) | `SUPER+CTRL+0` |
 
 While a window is dragged in Infinity and the pointer comes near the edge of a monitor, the canvas slides under it, so a window is never stopped by a screen border: drag it to the edge and keep dragging.
+
+A small **minimap** sits in the bottom-right corner of the focused monitor: the windows of the page as rectangles and the view of every monitor as a frame. Turn it off in the settings (Infinity → Minimap) or with `infinity:minimap = false`.
 
 Zoom scales the whole canvas like a map; windows keep their real size. Zoom ranges from 0.1x to 4x. Panels and wallpapers (layer-shell surfaces) are not zoomed. Outside Infinity the wheel goes to the application as usual.
 
@@ -81,6 +84,7 @@ Everything is a layout message, usable from binds and from `hyprctl`:
 | `infinity zoom <k>` | multiply the zoom by `k` around the middle of the monitor |
 | `infinity zoom <k> <x> <y>` | the same around a point (monitor-local) |
 | `infinity zoom <k> cursor` | the same around the pointer |
+| `infinity fit` | zoom and pan so every window of the page is visible |
 | `infinity probe` | debug: which window is under the pointer |
 | `alttab` / `alttab prev` | open the window switcher / move the selection |
 | `kblayout next` / `prev` / `<n>` | switch the keyboard layout (see "Keyboard layouts") |

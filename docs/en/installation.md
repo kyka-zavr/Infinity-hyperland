@@ -85,6 +85,18 @@ The session wrapper sets `XDG_CURRENT_DESKTOP=Infinity-hyprland:Hyprland` (so po
 
 Removes `/opt/infinity-hyprland` and the login entry. `~/.config/infinity-hyprland` stays; delete it by hand if you do not need it.
 
+## Install as a package (Arch)
+
+`packaging/PKGBUILD` builds an Arch package from a release tag:
+
+```sh
+git clone https://github.com/kyka-zavr/Infinity-hyperland.git
+cd Infinity-hyprland/packaging
+makepkg -si
+```
+
+The package installs to `/usr` (binaries, the settings window, the session wrapper and the login entry) and keeps the config in `~/.config/infinity-hyprland` as usual. Remove it with `pacman -R infinity-hyprland`.
+
 ## Manual build and development
 
 ```sh
