@@ -2,7 +2,7 @@
 # Build from the sources of a release: makepkg -si in this directory.
 pkgname=infinity-hyprland
 pkgver=0.57.2
-pkgrel=3
+pkgrel=4
 pkgdesc="Hyprland fork with an infinite canvas (Infinity mode), an Alt-Tab switcher and a settings window"
 arch=(x86_64)
 url="https://github.com/kyka-zavr/Infinity-hyperland"
