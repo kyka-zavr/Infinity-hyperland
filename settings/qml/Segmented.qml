@@ -25,7 +25,7 @@ Rectangle {
                 width: lbl.implicitWidth + 22
                 radius: Style.radius - 2
                 color: root.value === modelData.value ? Style.accent : (hov.containsMouse ? Style.tintHover : "transparent")
-                Behavior on color { ColorAnimation { duration: 110 } }
+                Behavior on color { ColorAnimation { duration: Style.motion > 0 ? Math.max(70, Style.motion * 0.6) : 0 } }
                 Text {
                     id: lbl
                     anchors.centerIn: parent

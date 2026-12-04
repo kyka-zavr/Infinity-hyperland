@@ -30,7 +30,7 @@ Item {
                 GradientStop { position: 0; color: Style.accent }
                 GradientStop { position: 1; color: Qt.lighter(Style.accent, 1.12) }
             }
-            Behavior on width { NumberAnimation { duration: 90 } }
+            Behavior on width { NumberAnimation { duration: Style.motion > 0 ? Math.max(60, Style.motion * 0.5) : 0; easing.type: Easing.OutCubic } }
         }
     }
     MouseArea {

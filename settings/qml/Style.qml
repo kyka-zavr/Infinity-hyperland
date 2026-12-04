@@ -23,6 +23,9 @@ QtObject {
     readonly property color tintHover: Qt.rgba(text.r, text.g, text.b, 0.16)
     readonly property color line: Qt.rgba(text.r, text.g, text.b, 0.12)
     readonly property int   radius: 8
+    readonly property int   rev: Backend.revision
+    // the same duration the compositor uses for its own motion (Appearance -> Animations); 0 = no animation
+    readonly property int   motion: { rev; return Math.max(0, Math.min(400, Backend.get("appearance.animation_ms"))) }
     readonly property int   pad: 16
     readonly property string font: "Adwaita Mono"
     readonly property string iconFont: "Iosevka Nerd Font"

@@ -18,7 +18,7 @@ Rectangle {
         : flat ? (area.containsMouse ? Style.tintHover : "transparent")
         : (area.containsMouse ? Style.tintHover : Style.tint)
     opacity: enabled ? 1 : 0.5
-    Behavior on color { ColorAnimation { duration: 110 } }
+    Behavior on color { ColorAnimation { duration: Style.motion > 0 ? Math.max(70, Style.motion * 0.6) : 0 } }
 
     Text {
         id: label

@@ -17,6 +17,12 @@ Version scheme: `v<Hyprland version>-infinity.<n>`. Every release notes page als
 - **About page in the settings** (last in the list): logo, installed version and the Hyprland base, an **Updates** card with **Changelog**, **Check** and **Update** buttons, hardware (device name, processor, graphics, memory, disk), system (OS, kernel, desktop, shell, uptime) and a link to the project on GitHub.
 - The **Update** button opens a terminal that runs `infinity-update run`: it downloads the release into `~/.local/share/infinity-hyprland/src`, runs `install.sh` (asks for the sudo password) and keeps your configs.
 
+## v0.57.2-infinity.3 (2026-12-04)
+
+### Added
+
+- **The settings window moves too**: switching pages fades and slides the new page in, and hover, toggle, segmented and slider animations follow the same **Animation speed** slider (all of it turns off at 0).
+
 ## v0.57.2-infinity.2 (2026-12-04)
 
 ### Added

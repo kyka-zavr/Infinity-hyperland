@@ -158,7 +158,7 @@ Layout and Num Lock are independent: `kb_layout_mode` and `kb_default_layout` ne
 
 ## Animations
 
-The fork animates what it draws itself: panning and zooming in Infinity (keyboard pan, the wheel, alt-tab centering), windows gliding from the canvas to their tiled places when the mode is switched off, and the window switcher's opening, closing and selection. One duration controls all of it: **Animations → Animation speed** in the settings window, or the `infinity:motion_ms` option (0 disables the motion, 180 is the default). Mouse panning and dragging stay 1:1 and are never animated.
+The fork animates what it draws itself: panning and zooming in Infinity (keyboard pan, the wheel, alt-tab centering), windows gliding from the canvas to their tiled places when the mode is switched off, the window switcher's opening, closing and selection, and the settings window's page changes and controls. One duration controls all of it: **Animations → Animation speed** in the settings window, or the `infinity:motion_ms` option (0 disables the motion, 180 is the default). Mouse panning and dragging stay 1:1 and are never animated.
 
 ```lua
 hl.config({ infinity = { motion_ms = 180 } })

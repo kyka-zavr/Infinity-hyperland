@@ -15,6 +15,25 @@ ApplicationWindow {
 
     property int page: 0
 
+    // switching pages: the new page fades and slides in, with the duration from Appearance -> Animations
+    onPageChanged: {
+        flick.contentY = 0;
+        if (Style.motion <= 0) {
+            pageContent.opacity = 1;
+            pageSlide.y = 0;
+            return;
+        }
+        pageContent.opacity = 0;
+        pageSlide.y = 10;
+        pageIntro.restart();
+    }
+
+    ParallelAnimation {
+        id: pageIntro
+        NumberAnimation { target: pageContent; property: "opacity"; to: 1; duration: Math.max(120, Style.motion); easing.type: Easing.OutCubic }
+        NumberAnimation { target: pageSlide; property: "y"; to: 0; duration: Math.max(140, Style.motion * 1.2); easing.type: Easing.OutCubic }
+    }
+
     // Esc closes the window (not while a key is being captured; an open list or a text field takes Esc first)
     Shortcut { sequence: "Escape"; enabled: !Backend.capturing; onActivated: Qt.quit() }
     readonly property var pages: [
@@ -61,7 +80,7 @@ ApplicationWindow {
                     required property int index
                     width: parent.width; height: 40; radius: Style.radius
                     color: win.page === index ? Style.accent : (m.containsMouse ? Style.tintHover : "transparent")
-                    Behavior on color { ColorAnimation { duration: 110 } }
+                    Behavior on color { ColorAnimation { duration: Style.motion > 0 ? Math.max(70, Style.motion * 0.5) : 0 } }
                     Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: modelData.icon; font.family: Style.iconFont; font.pixelSize: 16; color: win.page === index ? Style.accentText : Style.subtext }
                     Text { x: 44; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; font.pixelSize: 13; color: win.page === index ? Style.accentText : Style.text }
                     MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.page = index }
@@ -75,17 +94,24 @@ ApplicationWindow {
         anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: bar.top
         anchors.margins: 22
         contentWidth: width
-        contentHeight: loader.item ? loader.item.implicitHeight + 20 : 0
+        contentHeight: pageContent.height + 20
         clip: true
         ScrollBar.vertical: ScrollBar {}
         boundsBehavior: Flickable.StopAtBounds
 
-        Text { id: title; text: win.pages[win.page].name; color: Style.text; font.pixelSize: 22; font.bold: true }
-        Loader {
-            id: loader
-            y: title.height + 16
+        Item {
+            id: pageContent
             width: flick.width - 14
-            source: win.pages[win.page].source
+            height: childrenRect.height
+            transform: Translate { id: pageSlide; y: 0 }
+
+            Text { id: title; text: win.pages[win.page].name; color: Style.text; font.pixelSize: 22; font.bold: true }
+            Loader {
+                id: loader
+                y: title.height + 16
+                width: pageContent.width
+                source: win.pages[win.page].source
+            }
         }
     }
 
